@@ -1,3 +1,5 @@
+import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
+import { getLabelIdentifierFieldValue } from '@/object-metadata/utils/getLabelIdentifierFieldValue';
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
 import { RecordBoardCardContext } from '@/object-record/record-board/record-board-card/contexts/RecordBoardCardContext';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
@@ -18,7 +20,7 @@ import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
 import { OpenRecordIn } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconEye, IconEyeOff } from 'twenty-ui/icon';
 import { Checkbox } from 'twenty-ui/primitives/input';
@@ -75,6 +77,17 @@ export const RecordBoardCardHeader = () => {
 
   const recordStore = useAtomFamilyStateValue(recordStoreFamilyState, recordId);
 
+  const labelIdentifierFieldMetadataItem =
+    getLabelIdentifierFieldMetadataItem(objectMetadataItem);
+
+  const recordLabel =
+    isDefined(recordStore) && isDefined(labelIdentifierFieldMetadataItem)
+      ? getLabelIdentifierFieldValue(
+          recordStore,
+          labelIdentifierFieldMetadataItem,
+        )
+      : '';
+
   const triggerEvent =
     openRecordIn === OpenRecordIn.SIDE_PANEL || isTouchDevice
       ? 'CLICK'
@@ -124,6 +137,11 @@ export const RecordBoardCardHeader = () => {
             <Checkbox
               hoverable
               checked={isRecordSelected}
+              aria-label={
+                isNonEmptyString(recordLabel)
+                  ? t`Select ${recordLabel}`
+                  : t`Select card`
+              }
               onClick={(event) => {
                 toggleRecordSelection({
                   recordId,
