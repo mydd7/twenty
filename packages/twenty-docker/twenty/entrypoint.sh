@@ -10,9 +10,13 @@ setup_and_migrate_db() {
     echo "Running database setup and migrations..."
 
     # Run setup and migration scripts
-    has_schema=$(psql -tAc "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'core')" ${PG_DATABASE_URL})
-    if [ "$has_schema" = "f" ]; then
-        echo "Database appears to be empty, running migrations."
+    # The upgrade cursor appears once the legacy migrations are done. Checking
+    # only the core schema would treat an interrupted first boot, which creates
+    # the schema long before the tables, as an initialized database forever.
+    has_upgrade_migration=$(psql -tAc "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'core' AND table_name = 'upgradeMigration')" ${PG_DATABASE_URL})
+    has_workspace_schema=$(psql -tAc "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name LIKE 'workspace_%')" ${PG_DATABASE_URL})
+    if [ "$has_upgrade_migration" = "f" ] && [ "$has_workspace_schema" = "f" ]; then
+        echo "Database is not initialized, running migrations."
         yarn database:init:prod
     fi
 

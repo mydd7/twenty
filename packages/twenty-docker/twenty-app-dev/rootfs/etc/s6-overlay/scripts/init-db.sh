@@ -41,10 +41,15 @@ if ! yarn clickhouse:migrate:prod; then
 fi
 step_done
 
-has_schema=$(PGPASSWORD=twenty psql -h localhost -U twenty -d default -tAc \
-  "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'core')")
+# The upgrade cursor appears once the legacy migrations are done. Checking
+# only the core schema would treat an interrupted first boot, which creates
+# the schema long before the tables, as an initialized database forever.
+has_upgrade_migration=$(PGPASSWORD=twenty psql -h localhost -U twenty -d default -tAc \
+  "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'core' AND table_name = 'upgradeMigration')")
+has_workspace_schema=$(PGPASSWORD=twenty psql -h localhost -U twenty -d default -tAc \
+  "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name LIKE 'workspace_%')")
 
-if [ "$has_schema" = "f" ]; then
+if [ "$has_upgrade_migration" = "f" ] && [ "$has_workspace_schema" = "f" ]; then
   step_start "Running initial database setup and migrations"
   yarn database:init:prod
   step_done
