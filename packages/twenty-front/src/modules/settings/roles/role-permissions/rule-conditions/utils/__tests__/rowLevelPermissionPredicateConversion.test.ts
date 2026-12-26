@@ -19,6 +19,7 @@ const COMPANY_ID_FIELD = getMockFieldMetadataItemOrThrow({
 const MEMBERSHIP_PREDICATE: RowLevelPermissionPredicate = {
   __typename: 'RowLevelPermissionPredicate',
   id: 'predicate-id',
+  universalIdentifier: 'predicate-id',
   fieldMetadataId: COMPANY_ID_FIELD.id,
   objectMetadataId: 'company-object',
   roleId: 'role-id',
@@ -39,11 +40,11 @@ describe('rowLevelPermissionPredicateConversion', () => {
     );
 
     const predicate = isDefined(recordFilter)
-      ? convertRecordFilterToPredicate(
-          recordFilter,
-          'role-id',
-          'company-object',
-        )
+      ? convertRecordFilterToPredicate({
+          filter: recordFilter,
+          roleId: 'role-id',
+          objectMetadataId: 'company-object',
+        })
       : null;
 
     expect(predicate).toEqual(

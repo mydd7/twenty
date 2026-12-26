@@ -4310,6 +4310,7 @@ export type Mutation = {
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   runSettingsFormAi: SettingsFormAiResult;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
+  saveRole: Role;
   sendAppChannelMessage: SendAppChannelMessageOutput;
   sendChatMessage: SendChatMessageResult;
   sendEmail: SendEmailOutput;
@@ -4432,7 +4433,6 @@ export type Mutation = {
   upsertFieldsWidget: View;
   upsertObjectPermissions: Array<ObjectPermission>;
   upsertPermissionFlags: Array<RolePermissionFlag>;
-  upsertRoleApplications: Array<RoleApplication>;
   upsertRowLevelPermissionRules: UpsertRowLevelPermissionRulesResult;
   upsertViewWidget: View;
   upsertWebPushSubscription: Scalars['Boolean']['output'];
@@ -5440,6 +5440,11 @@ export type MutationSaveImapSmtpCaldavAccountArgs = {
 };
 
 
+export type MutationSaveRoleArgs = {
+  role: Scalars['RoleManifest']['input'];
+};
+
+
 export type MutationSendAppChannelMessageArgs = {
   input: SendAppChannelMessageInput;
 };
@@ -6050,11 +6055,6 @@ export type MutationUpsertObjectPermissionsArgs = {
 
 export type MutationUpsertPermissionFlagsArgs = {
   upsertPermissionFlagsInput: UpsertPermissionFlagsInput;
-};
-
-
-export type MutationUpsertRoleApplicationsArgs = {
-  upsertRoleApplicationsInput: UpsertRoleApplicationsInput;
 };
 
 
@@ -7731,16 +7731,11 @@ export type Role = {
 export type RoleApplication = {
   __typename?: 'RoleApplication';
   authorizedApplicationId: Scalars['UUID']['output'];
+  authorizedApplicationUniversalIdentifier: Scalars['UUID']['output'];
   canAccessAllPermissionFlags: Scalars['Boolean']['output'];
   canAccessApplication: Scalars['Boolean']['output'];
   id: Scalars['UUID']['output'];
   roleId: Scalars['UUID']['output'];
-};
-
-export type RoleApplicationInput = {
-  authorizedApplicationId: Scalars['UUID']['input'];
-  canAccessAllPermissionFlags: Scalars['Boolean']['input'];
-  canAccessApplication: Scalars['Boolean']['input'];
 };
 
 export type RolePermissionFlag = {
@@ -7775,6 +7770,7 @@ export type RowLevelPermissionPredicate = {
   rowLevelPermissionPredicateGroupId?: Maybe<Scalars['String']['output']>;
   rowLevelPermissionRuleId?: Maybe<Scalars['String']['output']>;
   subFieldName?: Maybe<Scalars['String']['output']>;
+  universalIdentifier: Scalars['String']['output'];
   value?: Maybe<Scalars['JSON']['output']>;
   workspaceMemberFieldMetadataId?: Maybe<Scalars['String']['output']>;
   workspaceMemberRelationFieldMetadataId?: Maybe<Scalars['String']['output']>;
@@ -7796,6 +7792,7 @@ export type RowLevelPermissionPredicateGroup = {
   positionInRowLevelPermissionPredicateGroup?: Maybe<Scalars['Float']['output']>;
   roleId: Scalars['String']['output'];
   rowLevelPermissionRuleId?: Maybe<Scalars['String']['output']>;
+  universalIdentifier: Scalars['String']['output'];
 };
 
 export enum RowLevelPermissionPredicateGroupLogicalOperator {
@@ -7832,6 +7829,7 @@ export type RowLevelPermissionRule = {
   canUpdateRecords: Scalars['Boolean']['output'];
   id: Scalars['UUID']['output'];
   objectMetadataId: Scalars['UUID']['output'];
+  universalIdentifier: Scalars['String']['output'];
 };
 
 export type RowLevelPermissionRuleInput = {
@@ -9176,11 +9174,6 @@ export type UpsertObjectPermissionsInput = {
 
 export type UpsertPermissionFlagsInput = {
   permissionFlagUniversalIdentifiers?: InputMaybe<Array<Scalars['UUID']['input']>>;
-  roleId: Scalars['UUID']['input'];
-};
-
-export type UpsertRoleApplicationsInput = {
-  roleApplications: Array<RoleApplicationInput>;
   roleId: Scalars['UUID']['input'];
 };
 

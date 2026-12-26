@@ -1,14 +1,15 @@
+import { msg } from '@lingui/core/macro';
 import { GraphQLScalarType } from 'graphql';
+import {
+  type RoleManifest,
+  roleManifestSchema,
+} from 'twenty-shared/application';
 import { isPlainObject } from 'twenty-shared/utils';
 
 import { ValidationError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 
-const refuseInput = (): never => {
-  throw new ValidationError('RoleManifest is not accepted as input');
-};
-
 export const RoleManifestScalarType = new GraphQLScalarType<
-  never,
+  RoleManifest,
   Record<string, unknown>
 >({
   name: 'RoleManifest',
@@ -20,6 +21,15 @@ export const RoleManifestScalarType = new GraphQLScalarType<
 
     return value;
   },
-  parseValue: refuseInput,
-  parseLiteral: refuseInput,
+  parseValue(value) {
+    const parsedRole = roleManifestSchema.safeParse(value);
+
+    if (!parsedRole.success) {
+      throw new ValidationError(`Invalid role: ${parsedRole.error.message}`, {
+        userFriendlyMessage: msg`The role could not be saved because it is invalid.`,
+      });
+    }
+
+    return parsedRole.data;
+  },
 });
